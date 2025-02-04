@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import Image from "./Image";
 
 const menuList = [
   {
@@ -71,7 +71,7 @@ const LeftBar = () => {
       <div className="flex flex-col gap-2 text-xl/6 items-center xxl:items-start py-1.5">
         {/* LOGO */}
         <Link href="/" className="py-2 px-3 rounded-full hover:bg-[#181818]">
-          <Image src="icons/logo.svg" alt="logo" width={26} height={26} />
+          <Image path="icons/logo.svg" alt="logo" w={26} h={26} />
         </Link>
         {/* MENU */}
         <div className="flex flex-col">
@@ -82,10 +82,10 @@ const LeftBar = () => {
               key={item.id}
             >
               <Image
-                src={`icons/${item.icon}`}
+                path={`icons/${item.icon}`}
                 alt={item.name}
-                width={26}
-                height={26}
+                w={26}
+                h={26}
               />
               <span className="hidden xxl:inline"> {item.name} </span>
             </Link>
@@ -93,7 +93,7 @@ const LeftBar = () => {
         </div>
         {/* BUTTON */}
         <Link href="/" className="bg-white text-black rounded-full flex items-center justify-center min-h-[52px] min-w-[52px]">
-          <Image src="icons/post.svg" alt="new_post" width={24} height={24} className="xxl:hidden"/>
+          <Image path="icons/post.svg" alt="new_post" w={24} h={24} className="xxl:hidden"/>
           <p className="hidden xxl:flex px-24 text-lg font-[700]">Post</p>
         </Link>
       </div>
@@ -101,7 +101,7 @@ const LeftBar = () => {
       <div className="flex items-center justify-between xxl:min-w-[259px] p-3">
         <div className="flex items-center gap-2">
           <div className="w-10 h-10 relative rounded-full overflow-hidden">
-            <Image src="/general/avatar.jpg" alt="avatar" width={100} height={100} />
+            <Image path="/general/avatar.jpg" alt="avatar" w={100} h={100} tr={true} />
           </div>
           <div className="hidden xxl:flex flex-col">
             <span className="font-bold">Yexiu</span>
