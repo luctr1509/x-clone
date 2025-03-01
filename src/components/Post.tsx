@@ -53,7 +53,7 @@ const Post = async ({ type }: { type?: "status" | "comment" }) => {
                 } relative w-10 h-10 rounded-full overflow-hidden`}
               >
                 <Image
-                  path="general/avatar.png"
+                  path="general/avatar.jpg"
                   alt=""
                   w={100}
                   h={100}
