@@ -21,7 +21,7 @@ const Video = ({ path, className }: VideoComponentProps) => {
       controls
       transformation={[
         { width: "1920", height: "1080", quality: 90 },
-        { raw: "l-text,i-LamaDev,fs-100,co-white,l-end" },
+        { raw: "l-text,i-Xclone,fs-100,co-white,l-end" },
       ]}
     />
   );

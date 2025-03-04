@@ -92,7 +92,7 @@ const LeftBar = () => {
           ))}
         </div>
         {/* BUTTON */}
-        <Link href="/" className="bg-white hover:bg-textGrayLight text-black rounded-full flex items-center justify-center min-h-[52px] min-w-[52px]">
+        <Link href="/compose/post" className="bg-white hover:bg-textGrayLight text-black rounded-full flex items-center justify-center min-h-[52px] min-w-[52px]">
           <Image path="icons/post.svg" alt="new_post" w={24} h={24} className="xxl:hidden"/>
           <p className="hidden xxl:flex px-24 text-lg font-[700]">Post</p>
         </Link>
