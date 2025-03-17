@@ -1,13 +1,15 @@
 import Feed from "@/components/Feed";
-import Image from "@/components/Image";
 import Share from "@/components/Share";
 import Link from "next/link";
 
-const Homepage = () => {
+const Homepage = async () => {
   return (
-   <div>
+    <div>
       <div className="flex justify-around text-textGray font-bold border-b-[1px] border-borderGray text-center ">
-        <Link className="flex-1 flex justify-center  hover:bg-[#181818]" href="/">
+        <Link
+          className="flex-1 flex justify-center  hover:bg-[#181818]"
+          href="/"
+        >
           <div className="w-fit flex flex-col">
             <span className="flex-1 flex items-center justify-center text-white">
               For you
@@ -19,9 +21,9 @@ const Homepage = () => {
           Following
         </Link>
       </div>
-      <Share/>
-      <Feed/>
-   </div>
+      <Share />
+      <Feed />
+    </div>
   );
 };
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "./Image";
+import AccountMenu from "./AccountMenu";
 
 const menuList = [
   {
@@ -66,7 +67,7 @@ const menuList = [
 
 const LeftBar = () => {
   return (
-    <div className="h-screen sticky top-0 flex flex-col justify-between pt-2 pb-8 sm:mx-2.5 lg:mx-0 gap-2">
+    <div className="h-screen sticky top-0 flex flex-col justify-between pt-2 pb-8 sm:mx-2.5 lg:mx-0 gap-2 z-10">
       {/* NAVIGATE SECTION */}
       <div className="flex flex-col gap-2 text-xl/6 items-center xxl:items-start py-1.5">
         {/* LOGO */}
@@ -92,24 +93,22 @@ const LeftBar = () => {
           ))}
         </div>
         {/* BUTTON */}
-        <Link href="/compose/post" className="bg-white hover:bg-textGrayLight text-black rounded-full flex items-center justify-center min-h-[52px] min-w-[52px]">
-          <Image path="icons/post.svg" alt="new_post" w={24} h={24} className="xxl:hidden"/>
+        <Link
+          href="/compose/post"
+          className="bg-white hover:bg-textGrayLight text-black rounded-full flex items-center justify-center min-h-[52px] min-w-[52px]"
+        >
+          <Image
+            path="icons/post.svg"
+            alt="new_post"
+            w={24}
+            h={24}
+            className="xxl:hidden"
+          />
           <p className="hidden xxl:flex px-24 text-lg font-[700]">Post</p>
         </Link>
       </div>
       {/* USER SECTION */}
-      <div className="flex items-center justify-between xxl:min-w-[259px] p-3 cursor-pointer hover:bg-[#181818] rounded-full">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 relative rounded-full overflow-hidden">
-            <Image path="/general/avatar.jpg" alt="avatar" w={100} h={100} tr={true} />
-          </div>
-          <div className="hidden xxl:flex flex-col">
-            <span className="font-bold">Yexiu</span>
-            <span className="text-sm text-textGray">@yexiu</span>
-          </div>
-        </div>
-        <div className="hidden xxl:block cursor-pointer tracking-wide">•••</div>
-      </div>
+      <AccountMenu />
     </div>
   );
 };
