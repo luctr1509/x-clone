@@ -1,4 +1,3 @@
-import { imagekit } from "@/utils/imagekitProps";
 import Image from "./Image";
 import PostInfo from "./PostInfo";
 import PostInteractions from "./PostInteractions";
@@ -6,15 +5,6 @@ import { Post as PostType } from "@prisma/client";
 import Video from "./Video";
 import Link from "next/link";
 import { format } from "timeago.js";
-
-interface FileDetailsResponse {
-  width: number;
-  height: number;
-  filePath: string;
-  url: string;
-  fileType: string;
-  customMetadata?: { sensitive: boolean };
-}
 
 type UserSummary = {
   displayName: string | null;
@@ -150,7 +140,14 @@ const Post = ({
               />
             </div>
           )}
-          <PostInteractions />
+          <PostInteractions
+            username={originalPost.user.username}
+            postId={originalPost.id}
+            count={originalPost._count}
+            isLiked={!!originalPost.likes.length}
+            isRePosted={!!originalPost.rePosts.length}
+            isSaved={!!originalPost.saves.length}
+          />
         </div>
       </div>
     </div>
