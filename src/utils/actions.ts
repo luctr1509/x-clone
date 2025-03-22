@@ -71,3 +71,30 @@ export const savePost = async (postId: number) => {
     });
   }
 };
+
+export const addComment = async (
+  prevState: { success: boolean; error: boolean },
+  formData: FormData
+) => {
+  const { userId } = await auth();
+
+  if (!userId) return { success: false, error: true };
+
+  const postId = formData.get("postId");
+  const username = formData.get("username");
+  const desc = formData.get("desc");
+
+  try {
+    await prisma.post.create({
+      data: {
+        parentPostId: Number(postId),
+        desc: desc?.toString(),
+        userId,
+      },
+    });
+    return { success: true, error: false };
+  } catch (err) {
+    console.log(err);
+    return { success: false, error: true };
+  }
+};
