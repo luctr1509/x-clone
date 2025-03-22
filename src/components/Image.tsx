@@ -2,7 +2,8 @@
 import { IKImage } from "imagekitio-next";
 
 interface ImageComponentProps {
-  path: string;
+  path?: string;
+  src?: string;
   w?: number;
   h?: number;
   tr?: boolean;
@@ -16,7 +17,7 @@ if (!urlEndpoint) {
   throw new Error("NEXT_PUBLIC_URL_ENDPOINT is not defined");
 }
 
-const Image = ({ path, w, h, tr, alt, className }: ImageComponentProps) => {
+const Image = ({ path, src, w, h, tr, alt, className }: ImageComponentProps) => {
   const sizeProps = { width: w, height: h };
 
   const transformationProps = tr
@@ -29,6 +30,7 @@ const Image = ({ path, w, h, tr, alt, className }: ImageComponentProps) => {
     <IKImage
       urlEndpoint={urlEndpoint}
       path={path}
+      src={src}
       alt={alt}
       className={className}
       {...lqipProps}

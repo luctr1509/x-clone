@@ -56,7 +56,5 @@ export async function GET(request: NextRequest) {
 
   const hasMore = Number(page) * LIMIT < totalPosts;
 
-  // await new Promise((resolve) => setTimeout(resolve, 3000));
-
   return Response.json({ posts, hasMore });
 }
