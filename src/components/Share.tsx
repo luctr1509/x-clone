@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Image from "./Image";
 import NextImage from "next/image";
 import ImageEditor from "./ImageEditor";
+import { useUser } from "@clerk/nextjs";
+import { addPost } from "@/utils/actions";
 
 const Share = () => {
   const [media, setMedia] = useState<File | null>(null);
+  const [desc, setDesc] = useState("");
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [settings, setSettings] = useState<{
     type: "original" | "wide" | "square";
@@ -24,19 +27,57 @@ const Share = () => {
 
   const previewURL = media ? URL.createObjectURL(media) : null;
 
+  const { user } = useUser();
+
+  const [state, formAction, isPending] = useActionState(addPost, {
+    success: false,
+    error: false,
+  });
+
+  const formRef = useRef<HTMLFormElement | null>(null);
+
+  useEffect(() => {
+    if (state.success) {
+      formRef.current?.reset();
+      setMedia(null);
+      setSettings({ type: "original", sensitive: false });
+      setDesc("");
+    }
+  }, [state]);
+
+  const isButtonDisabled = isPending || (!media && !desc.trim());
+
   return (
     <form
+      ref={formRef}
       className="px-4 pt-4 pb-3 flex gap-4"
+      action={formAction}
     >
       {/* AVATAR */}
       <div className="relative w-10 h-10 rounded-full overflow-hidden">
-        <Image path="general/avatar.jpg" alt="" w={100} h={100} tr={true} />
+        <Image src={user?.imageUrl} alt="" w={100} h={100} tr={true} />
       </div>
       {/* OTHERS */}
-      <div className="flex-1 flex flex-col gap-4 pt-4">
+      <div className="flex-1 flex flex-col gap-4">
+        <input
+          type="text"
+          name="imgType"
+          value={settings.type}
+          hidden
+          readOnly
+        />
+        <input
+          type="text"
+          name="isSensitive"
+          value={settings.sensitive ? "true" : "false"}
+          hidden
+          readOnly
+        />
         <input
           type="text"
           name="desc"
+          value={desc}
+          onChange={(e) => setDesc(e.target.value)}
           placeholder="What's happening?"
           className="bg-transparent outline-none placeholder:text-textGray text-xl"
         />
@@ -144,9 +185,15 @@ const Share = () => {
               className="cursor-pointer"
             />
           </div>
-          <button className="bg-white text-black font-bold rounded-full py-1.5 px-4">
-            Post
+          <button
+            className="bg-white text-black font-bold rounded-full py-1.5 px-4 disabled:bg-opacity-50"
+            disabled={isButtonDisabled}
+          >
+            {isPending ? "Posting" : "Post"}
           </button>
+          {state.error && (
+            <span className="text-red-300 p-4">Something went wrong!</span>
+          )}
         </div>
       </div>
     </form>

@@ -2,6 +2,8 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "../prisma";
+import { UploadResponse } from "imagekit/dist/libs/interfaces";
+import { imagekit } from "@/utils/imagekitProps";
 
 export const likePost = async (postId: number) => {
   const { userId } = await auth();
@@ -120,4 +122,89 @@ export const followUser = async (targetUserId: string) => {
       data: { followerId: userId, followingId: targetUserId },
     });
   }
+};
+
+export const addPost = async (
+  prevState: { success: boolean; error: boolean },
+  formData: FormData
+) => {
+  const { userId } = await auth();
+
+  if (!userId) return { success: false, error: true };
+
+  const desc = formData.get("desc");
+  const file = formData.get("file") as File;
+  const isSensitive = formData.get("isSensitive") as string;
+  const imgType = formData.get("imgType");
+
+  const uploadFile = async (file: File): Promise<UploadResponse> => {
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+
+    const transformation = `w-600,${
+      imgType === "square" ? "ar-1-1" : imgType === "wide" ? "ar-16-9" : ""
+    }`;
+
+    return new Promise((resolve, reject) => {
+      imagekit.upload(
+        {
+          file: buffer,
+          fileName: file.name,
+          folder: "/posts",
+          ...(file.type.includes("image") && {
+            transformation: {
+              pre: transformation,
+            },
+          }),
+        },
+        function (error, result) {
+          if (error) reject(error);
+          else resolve(result as UploadResponse);
+        }
+      );
+    });
+  };
+
+
+  let img = "";
+  let imgHeight = 0;
+  let video = "";
+
+  if (file.size) {
+    const result: UploadResponse = await uploadFile(file);
+
+    if (result.fileType === "image") {
+      img = result.filePath;
+      imgHeight = result.height;
+    } else {
+      video = result.filePath;
+    }
+  }
+
+  console.log({
+    desc: desc?.toString(),
+    isSensitive: JSON.parse(isSensitive),
+    userId,
+    img,
+    imgHeight,
+    video,
+  });
+
+  try {
+    await prisma.post.create({
+      data: {
+        desc: desc?.toString(),
+        isSensitive: JSON.parse(isSensitive),
+        userId,
+        img,
+        imgHeight,
+        video,
+      },
+    });
+    return { success: true, error: false };
+  } catch (err) {
+    console.log(err);
+    return { success: false, error: true };
+  }
+  return { success: false, error: true };
 };
