@@ -14,7 +14,6 @@ const FollowButton = ({
   username: string;
 }) => {
   const [state, setState] = useState(isFollowed);
-
   const { user } = useUser();
 
   const [optimisticFollow, switchOptimisticFollow] = useOptimistic(
@@ -22,19 +21,38 @@ const FollowButton = ({
     (prev) => !prev
   );
 
-  if (!user) return;
+  if (!user || user.id === userId) return null;
 
   const followAction = async () => {
     switchOptimisticFollow("");
-    await followUser(userId);
-    setState((prev) => !prev);
-    
+    try {
+      await followUser(userId);
+      setState((prev) => !prev);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (
     <form action={followAction}>
-      <button className="py-2 px-4 bg-white text-black font-bold rounded-full">
-        {optimisticFollow ? "Unfollow" : "Follow"}
+      <button
+        className={`
+            py-2 px-4 rounded-full text-[15px] font-bold transition-colors duration-200 border
+          ${
+            optimisticFollow
+              ? "w-28 bg-black text-white border-gray-600 hover:border-red-600 hover:text-red-600 hover:bg-red-600/10 group"
+              : "w-28 bg-white text-black border-white hover:bg-gray-200"
+          }
+        `}
+      >
+        {optimisticFollow ? (
+          <>
+            <span className="group-hover:hidden">Following</span>
+            <span className="hidden group-hover:inline">Unfollow</span>
+          </>
+        ) : (
+          "Follow"
+        )}
       </button>
     </form>
   );
