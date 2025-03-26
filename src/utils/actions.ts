@@ -4,6 +4,9 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "../prisma";
 import { UploadResponse } from "imagekit/dist/libs/interfaces";
 import { imagekit } from "@/utils/imagekitProps";
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+
 
 export const likePost = async (postId: number) => {
   const { userId } = await auth();
@@ -86,14 +89,29 @@ export const addComment = async (
   const username = formData.get("username");
   const desc = formData.get("desc");
 
+  const Comment = z.object({
+    parentPostId: z.number(),
+    desc: z.string().max(140),
+  });
+
+  const validatedFields = Comment.safeParse({
+    parentPostId: Number(postId),
+    desc,
+  });
+
+  if (!validatedFields.success) {
+    console.log(validatedFields.error.flatten().fieldErrors);
+    return { success: false, error: true };
+  }
+
   try {
     await prisma.post.create({
       data: {
-        parentPostId: Number(postId),
-        desc: desc?.toString(),
+        ...validatedFields.data,
         userId,
       },
     });
+    revalidatePath(`/${username}/status/${postId}`);
     return { success: true, error: false };
   } catch (err) {
     console.log(err);
@@ -165,6 +183,20 @@ export const addPost = async (
     });
   };
 
+  const Post = z.object({
+    desc: z.string().max(140),
+    isSensitive: z.boolean().optional(),
+  });
+
+  const validatedFields = Post.safeParse({
+    desc,
+    isSensitive: JSON.parse(isSensitive),
+  });
+
+  if (!validatedFields.success) {
+    console.log(validatedFields.error.flatten().fieldErrors);
+    return { success: false, error: true };
+  }
 
   let img = "";
   let imgHeight = 0;
@@ -182,8 +214,7 @@ export const addPost = async (
   }
 
   console.log({
-    desc: desc?.toString(),
-    isSensitive: JSON.parse(isSensitive),
+    ...validatedFields.data,
     userId,
     img,
     imgHeight,
@@ -193,14 +224,14 @@ export const addPost = async (
   try {
     await prisma.post.create({
       data: {
-        desc: desc?.toString(),
-        isSensitive: JSON.parse(isSensitive),
+        ...validatedFields.data,
         userId,
         img,
         imgHeight,
         video,
       },
     });
+    revalidatePath(`/`);
     return { success: true, error: false };
   } catch (err) {
     console.log(err);
