@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 export default function JoinLayout({
   children,
   auth,
@@ -5,5 +7,5 @@ export default function JoinLayout({
   children: React.ReactNode;
   auth: React.ReactNode;
 }>) {
-  return <>{children}{auth}</>;
+  return <Suspense>{children}{auth}</Suspense>;
 }
