@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { socket } from "@/socket";
+import Link from "next/link";
 
 type NotificationType = {
   id: string;
@@ -36,23 +37,21 @@ const NotificationsPage = () => {
             <div className="p-4 text-textGray">No notifications yet.</div>
         ) : (
             notifications.map((n) => (
-            <div
+            <Link
+                href={n.link}
                 key={n.id}
                 className="p-4 border-b border-borderGray hover:bg-white/5 cursor-pointer flex gap-4"
             >
                 <div className="flex flex-col">
                     <span className="font-bold">{n.senderUsername}</span>
                     <span className="text-textGray">
-                    {n.type === "like"
-                        ? "liked your post"
-                        : n.type === "rePost"
-                        ? "re-posted your post"
-                        : n.type === "comment"
-                        ? "replied to your post"
-                        : "followed you"}
+                      {n.type === "like" && "liked your post."}
+                      {n.type === "comment" && "commented on your post."}
+                      {n.type === "rePost" && "reposted your post."}
+                      {n.type === "follow" && "started following you."}
                     </span>
                 </div>
-            </div>
+            </Link>
             ))
         )}
       </div>
