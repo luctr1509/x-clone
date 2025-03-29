@@ -3,6 +3,7 @@ import { likePost, rePost, savePost } from "@/utils/actions";
 import { useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { useOptimistic, useState } from "react";
+import { socket } from "@/socket";
 
 const PostInteractions = ({
   username,
@@ -32,6 +33,17 @@ const PostInteractions = ({
   const likeAction = async () => {
     if (!user) return;
 
+    if (!optimisticCount.isLiked) {
+      socket.emit("sendNotification", {
+        receiverUsername: username,
+        data: {
+          senderUsername: user.username,
+          type: "like",
+          link: `/${username}/status/${postId}`,
+        },
+      });
+    }
+
     addOptimisticCount("like");
     await likePost(postId);
     setState((prev) => {
@@ -45,6 +57,17 @@ const PostInteractions = ({
 
   const rePostAction = async () => {
     if (!user) return;
+
+    if (!optimisticCount.isRePosted) {
+      socket.emit("sendNotification", {
+        receiverUsername: username,
+        data: {
+          senderUsername: user.username,
+          type: "rePost",
+          link: `/${username}/status/${postId}`,
+        },
+      });
+    }
 
     addOptimisticCount("rePost");
     await rePost(postId);

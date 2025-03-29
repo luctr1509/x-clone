@@ -1,6 +1,9 @@
 import Link from "next/link";
 import Image from "./Image";
 import AccountMenu from "./AccountMenu";
+import { currentUser } from "@clerk/nextjs/server";
+import Socket from "./Socket";
+import NotificationLink from "./NotificationLink";
 
 const menuList = [
   {
@@ -18,7 +21,7 @@ const menuList = [
   {
     id: 3,
     name: "Notifications",
-    link: "/",
+    link: "/notifications",
     icon: "notifications.svg",
   },
   {
@@ -65,7 +68,8 @@ const menuList = [
   },
 ];
 
-const LeftBar = () => {
+const LeftBar = async () => {
+  const user = await currentUser();
   return (
     <div className="h-screen sticky top-0 flex flex-col justify-between pt-2 pb-8 sm:mx-2.5 lg:mx-0 gap-2 z-10">
       {/* NAVIGATE SECTION */}
@@ -76,23 +80,36 @@ const LeftBar = () => {
         </Link>
         {/* MENU */}
         <div className="flex flex-col">
-          {menuList.map((item) => (
-            <Link
-              className="p-3 rounded-full hover:bg-[#181818] flex items-center gap-5 w-fit xxl:pr-6"
-              href={item.link}
-              key={item.id}
-            >
-              <Image
-                path={`icons/${item.icon}`}
-                alt={item.name}
-                w={26}
-                h={26}
-              />
-              <span className="hidden xxl:inline"> {item.name} </span>
-            </Link>
-          ))}
+          {menuList.map((item) => {
+            if (item.name === "Notifications") {
+              return (
+                <NotificationLink
+                  key={item.id}
+                  icon={item.icon}
+                  name={item.name}
+                  link={item.link}
+                />
+              );
+            }
+
+            return (
+              <Link
+                className="p-3 rounded-full hover:bg-[#181818] flex items-center gap-5 w-fit xxl:pr-6"
+                href={item.link}
+                key={item.id}
+              >
+                <Image
+                  path={`icons/${item.icon}`}
+                  alt={item.name}
+                  w={26}
+                  h={26}
+                />
+                <span className="hidden xxl:inline"> {item.name} </span>
+              </Link>
+            );
+          })}
         </div>
-        {/* BUTTON */}
+        {/* POST BUTTON */}
         <Link
           href="/compose/post"
           className="bg-white hover:bg-textGrayLight text-black rounded-full flex items-center justify-center min-h-[52px] min-w-[52px]"
@@ -108,7 +125,12 @@ const LeftBar = () => {
         </Link>
       </div>
       {/* USER SECTION */}
-      <AccountMenu />
+      {user && (
+        <>
+          <Socket />
+          <AccountMenu />
+        </>
+      )}
     </div>
   );
 };

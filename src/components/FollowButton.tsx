@@ -3,6 +3,7 @@
 import { followUser } from "@/utils/actions";
 import { useUser } from "@clerk/nextjs";
 import { useOptimistic, useState } from "react";
+import { socket } from "@/socket";
 
 const FollowButton = ({
   userId,
@@ -28,6 +29,16 @@ const FollowButton = ({
     try {
       await followUser(userId);
       setState((prev) => !prev);
+      if (!optimisticFollow) {
+        socket.emit("sendNotification", {
+          receiverUsername: username,
+          data: {
+            senderUsername: user.username,
+            type: "follow",
+            link: `/${user.username}`,
+          },
+        });
+      }
     } catch (err) {
       console.error(err);
     }
