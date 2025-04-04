@@ -21,14 +21,13 @@ model User {
   updatedAt   DateTime @updatedAt
 
   // RELATIONS
-  posts Post[]
-
-  likes Like[]
-
-  saves SavedPosts[]
-
-  followers  Follow[] @relation("UserFollowers")
-  followings Follow[] @relation("UserFollowings")
+  posts          Post[]
+  likes          Like[]
+  saves          SavedPosts[]
+  followers      Follow[]   @relation("UserFollowers")
+  followings     Follow[]   @relation("UserFollowings")
+  notifications  Notification[] @relation("UserNotifications") 
+  sentNotifications Notification[] @relation("SenderNotifications") 
 }
 
 model Post {
@@ -53,9 +52,9 @@ model Post {
   parentPost   Post?  @relation("PostComments", fields: [parentPostId], references: [id])
   comments     Post[] @relation("PostComments")
 
-  likes Like[]
-
-  saves SavedPosts[]
+  likes    Like[]
+  saves    SavedPosts[]
+  notifications Notification[] 
 }
 
 model Like {
@@ -92,4 +91,25 @@ model Follow {
 
   follower  User @relation("UserFollowers", fields: [followerId], references: [id])
   following User @relation("UserFollowings", fields: [followingId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  read      Boolean  @default(false)
+  type      String   // 'LIKE', 'COMMENT', 'REPOST', 'FOLLOW'
+  
+  userId    String
+  user      User     @relation("UserNotifications", fields: [userId], references: [id])
+  
+  senderId  String
+  sender    User     @relation("SenderNotifications", fields: [senderId], references: [id])
+  
+  postId    Int?
+  post      Post?    @relation(fields: [postId], references: [id])
+  
+  // INDEXES 
+  @@index([userId, read])
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }

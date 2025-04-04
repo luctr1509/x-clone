@@ -12,6 +12,7 @@ const PostInteractions = ({
   isLiked,
   isRePosted,
   isSaved,
+  desc 
 }: {
   username: string;
   postId: number;
@@ -19,6 +20,7 @@ const PostInteractions = ({
   isLiked: boolean;
   isRePosted: boolean;
   isSaved: boolean;
+  desc?: string;
 }) => {
   const [state, setState] = useState({
     likes: count.likes,
@@ -33,13 +35,16 @@ const PostInteractions = ({
   const likeAction = async () => {
     if (!user) return;
 
-    if (!optimisticCount.isLiked) {
+    if (!optimisticCount.isLiked && user.username !== username) {
       socket.emit("sendNotification", {
         receiverUsername: username,
         data: {
           senderUsername: user.username,
+          senderDisplayName: user.fullName,
+          senderImg: user.imageUrl,
           type: "like",
           link: `/${username}/status/${postId}`,
+          postDesc: desc, 
         },
       });
     }
@@ -58,13 +63,16 @@ const PostInteractions = ({
   const rePostAction = async () => {
     if (!user) return;
 
-    if (!optimisticCount.isRePosted) {
+    if (!optimisticCount.isRePosted && user.username !== username) {
       socket.emit("sendNotification", {
         receiverUsername: username,
         data: {
           senderUsername: user.username,
+          senderDisplayName: user.fullName,
+          senderImg: user.imageUrl,
           type: "rePost",
           link: `/${username}/status/${postId}`,
+          postDesc: desc,
         },
       });
     }
@@ -117,9 +125,10 @@ const PostInteractions = ({
       return prev;
     }
   );
+
   return (
     <div className="flex items-center justify-between gap-4 lg:gap-16 my-2 text-textGray">
-      <div className="flex items-center justify-between flex-1">
+       <div className="flex items-center justify-between flex-1">
         {/* COMMENTS */}
         <Link href={`/${username}/status/${postId}`} className="flex items-center gap-2 cursor-pointer group">
           <svg
@@ -207,7 +216,7 @@ const PostInteractions = ({
       </div>
       <form action={saveAction} className="flex items-center gap-2">
         <button className="cursor-pointer group">
-          <svg
+             <svg
             xmlns="http://www.w3.org/2000/svg"
             width="20"
             height="20"
@@ -221,7 +230,7 @@ const PostInteractions = ({
             />
           </svg>
         </button>
-        <div className="cursor-pointer group">
+         <div className="cursor-pointer group">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="20"

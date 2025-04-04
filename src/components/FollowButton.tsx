@@ -34,6 +34,8 @@ const FollowButton = ({
           receiverUsername: username,
           data: {
             senderUsername: user.username,
+            senderDisplayName: user.fullName,
+            senderImg: user.imageUrl,
             type: "follow",
             link: `/${user.username}`,
           },
