@@ -40,7 +40,7 @@ const UserPage = async ({
         <div className="relative w-full">
           <div className="w-full aspect-[3/1] relative">
             <Image
-              path={user.cover || "general/noCover.png"}
+              src={user.cover || "general/noCover.png"}
               alt=""
               w={600}
               h={200}
@@ -49,7 +49,7 @@ const UserPage = async ({
           </div>
           <div className="w-[22%] aspect-square rounded-full overflow-hidden border-4 border-black bg-gray-300 absolute left-4 -translate-y-1/2">
             <Image
-              path={user.img || "general/noAvatar.png"}
+              src={user.img || "general/noAvatar.png"}
               alt=""
               w={200}
               h={200}

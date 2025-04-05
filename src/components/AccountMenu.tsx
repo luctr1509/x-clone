@@ -17,7 +17,7 @@ const AccountMenu = () => {
       <div className="flex items-center gap-2">
         <div className="w-10 h-10 relative rounded-full overflow-hidden">
           <Image
-            path="/general/avatar.jpg"
+            src={user?.imageUrl || "general/noAvatar.png"}
             alt="avatar"
             w={100}
             h={100}

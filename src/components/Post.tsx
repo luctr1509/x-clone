@@ -61,7 +61,7 @@ const Post = ({
           } relative w-10 h-10 rounded-full overflow-hidden`}
         >
           <Image
-            path={originalPost.user.img || "general/noAvatar.png"}
+            src={originalPost.user.img || "general/noAvatar.png"}
             alt=""
             w={100}
             h={100}
@@ -82,7 +82,7 @@ const Post = ({
                 } relative w-10 h-10 rounded-full overflow-hidden`}
               >
                 <Image
-                  path={originalPost.user.img || "general/noAvatar.png"}
+                  src={originalPost.user.img || "general/noAvatar.png"}
                   alt=""
                   w={100}
                   h={100}
@@ -124,7 +124,7 @@ const Post = ({
           {originalPost.img && (
             <div className="overflow-hidden">
               <Image
-                path={originalPost.img}
+                src={originalPost.img}
                 alt=""
                 w={600}
                 h={originalPost.imgHeight || 600}
