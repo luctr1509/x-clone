@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
         hostname: "ik.imagekit.io",
         port: "",
       },
+      {
+        protocol: "http",
+        hostname: "img.clerk.com",
+        port: "",
+      },
     ],
   },
 };

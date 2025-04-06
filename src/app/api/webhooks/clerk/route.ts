@@ -12,29 +12,24 @@ export async function POST(req: Request) {
     );
   }
 
-  // Create new Svix instance with secret
   const wh = new Webhook(SIGNING_SECRET);
 
-  // Get headers
   const headerPayload = await headers();
   const svix_id = headerPayload.get("svix-id");
   const svix_timestamp = headerPayload.get("svix-timestamp");
   const svix_signature = headerPayload.get("svix-signature");
 
-  // If there are no headers, error out
   if (!svix_id || !svix_timestamp || !svix_signature) {
     return new Response("Error: Missing Svix headers", {
       status: 400,
     });
   }
 
-  // Get body
   const payload = await req.json();
   const body = JSON.stringify(payload);
 
   let evt: WebhookEvent;
 
-  // Verify payload with headers
   try {
     evt = wh.verify(body, {
       "svix-id": svix_id,
@@ -49,20 +44,24 @@ export async function POST(req: Request) {
   }
 
   const eventType = evt.type;
+  console.log(`Webhook received: ${eventType} for user ${evt.data.id}`); // Add logging
 
   if (eventType === "user.created") {
     try {
+      const { id, username, email_addresses, image_url } = evt.data;
+      
       await prisma.user.create({
         data: {
-          id: evt.data.id,
-          username: JSON.parse(body).data.username,
-          email: JSON.parse(body).data.email_addresses[0].email_address,
-          img: JSON.parse(body).image_url || "" 
+          id,
+          username: username || "",
+          email: email_addresses[0]?.email_address || "",
+          img: image_url || "" 
         },
       });
+      console.log(`User ${id} created successfully`);
       return new Response("User created", { status: 200 });
     } catch (err) {
-      console.log(err);
+      console.error("Error creating user:", err);
       return new Response("Error: Failed to create a user!", {
         status: 500,
       });
@@ -71,15 +70,31 @@ export async function POST(req: Request) {
 
   if (eventType === "user.deleted") {
     try {
-      await prisma.user.delete({ where: { id: evt.data.id } });
+      console.log(`Attempting to delete user ${evt.data.id}`);
+      
+      const existingUser = await prisma.user.findUnique({
+        where: { id: evt.data.id }
+      });
+      
+      if (!existingUser) {
+        console.log(`User ${evt.data.id} not found in database, skipping deletion`);
+        return new Response("User not found in database", { status: 200 });
+      }
+      
+      await prisma.user.delete({ 
+        where: { id: evt.data.id } 
+      });
+      
+      console.log(`User ${evt.data.id} deleted successfully`);
       return new Response("User deleted", { status: 200 });
     } catch (err) {
-      console.log(err);
-      return new Response("Error: Failed to create a user!", {
+      console.error("Error deleting user:", err);
+      return new Response("Error: Failed to delete a user!", {
         status: 500,
       });
     }
   }
 
+  console.log(`Unhandled event type: ${eventType}`);
   return new Response("Webhook received", { status: 200 });
 }

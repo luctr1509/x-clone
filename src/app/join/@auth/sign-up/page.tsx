@@ -1,6 +1,6 @@
 "use client";
 import * as Clerk from "@clerk/elements/common";
-import * as SignUp from "@clerk/elements/sign-up";
+import * as SignIn from "@clerk/elements/sign-in";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -42,8 +42,8 @@ const SignUpModal = () => {
           <div className="self-start text-3xl font-bold duration-75">
             Join L today{" "}
           </div>
-          <SignUp.Root>
-            <SignUp.Step name="start" className="flex flex-col gap-4">
+          <SignIn.Root>
+            <SignIn.Step name="start" className="flex flex-col gap-4">
               <Clerk.Connection
                 name="google"
                 className="bg-white rounded-full p-2 text-black w-72 flex items-center justify-center gap-2"
@@ -94,17 +94,8 @@ const SignUpModal = () => {
                 <span className="text-iconBlue">Privacy Policy</span>, including{" "}
                 <span className="text-iconBlue">Cookie Use</span>.
               </p>
-            </SignUp.Step>
-            <SignUp.Step name="continue" className="flex flex-col gap-4">
-              <Clerk.Field name="username">
-                <Clerk.Input
-                  placeholder="username"
-                  className="py-2 px-6 rounded-full text-black w-72 placeholder:text-sm"
-                />
-                <Clerk.FieldError className="text-red-300 text-sm" />
-              </Clerk.Field>
-            </SignUp.Step>
-          </SignUp.Root>
+            </SignIn.Step>
+          </SignIn.Root>
           <p className="w-full text-textGray">
             Have an account already?{" "}
             <Link href="/join/sign-in" className="text-iconBlue underline">
