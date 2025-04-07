@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# L (X-Clone): A Full-Stack Social Experience
 
-## Getting Started
+Welcome to **X-Clone**, a social media platform built to replicate the core experience of X. This project focuses on real-time engagement, sleek UI, and a robust containerized architecture.
 
-First, run the development server:
+## Features
+
+* **Authentication:** Secure user management via [Clerk](https://clerk.com/).
+* **The "Feed":** A dynamic timeline featuring posts from users you follow.
+* **Core Interactions:** Post, Like, Repost, and Follow functionality.
+* **Smart Discovery:** Account suggestions to help users build their network.
+* **Responsive UI:** An X-inspired interface that looks great on any device.
+* **Real-time Notifications:** Instant alerts for likes, follows, and interactions powered by Socket.io.
+* **Rich Media:** Image and video uploads with automatic optimization and CDN delivery via ImageKit.
+
+---
+
+## 🛠 Tech Stack
+
+* **Framework:** Next.js (Node.js 24 Alpine)
+* **Database:** MySQL 8.0
+* **ORM:** Prisma
+* **Auth:** Clerk
+* **Realtime:** Socket.io
+* **Storage:** ImageKit
+* **Containerization:** Docker & Docker Compose
+
+---
+
+## 🚦 Prerequisites
+
+Before you start, ensure you have the following installed:
+
+* [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+* A [Clerk](https://clerk.com/) and [ImageKit](https://imagekit.io) account for API keys.
+* (Optional) [Node.js 24+](https://nodejs.org/) for local development outside Docker.
+
+---
+
+## Installation & Setup
+
+### 1. Clone the Repository
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/your-username/x-clone.git
+cd x-clone
+
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env` file in the root directory and populate it with your credentials:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+# Database Configuration (Used by Prisma)
+DATABASE_URL="mysql://root:rootpassword@localhost:3306/mydb"
 
-## Learn More
+# Clerk Authentication
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+SIGNING_SECRET=whsec_...
 
-To learn more about Next.js, take a look at the following resources:
+# Image/Storage (e.g., ImageKit)
+NEXT_PUBLIC_PUBLIC_KEY=
+NEXT_PUBLIC_URL_ENDPOINT=
+PRIVATE_KEY=
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> [!IMPORTANT]
+> In the `docker-compose.yml`, the `DATABASE_URL` for the **app service** is automatically handled to point to the `mysql_db` container. If you run the app locally (not in Docker), use `localhost` instead of `mysql_db`.
 
-## Deploy on Vercel
+### 3. Spin up with Docker
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The easiest way to get started is using Docker Compose. This will set up your MySQL database, run migrations, seed the database, and start the app.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+docker-compose up --build
+
+```
+
+The application will be available at **`http://localhost:3000`**.
